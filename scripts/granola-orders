@@ -104,7 +104,7 @@ CAPS = {
 
 # Products we ship but do not print, like a cable bought alongside a
 # controller: listed with their order, never flagged as unknown.
-ACCESSORIES = {"USB Cable"}
+ACCESSORIES = {"USB Cable", "Honson PS4/PS5 Passthrough Device"}
 
 ORDERS_QUERY = """
 query($cursor: String) {
