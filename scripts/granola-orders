@@ -9,7 +9,7 @@ granola-orders - read open Shopify orders and the colors picked on them.
                            and buttons (--json ok)
   granola-orders assemble  what to put together and pack, one block per
                            order: each controller with its case and button
-                           group colors, then cables and spare caps;
+                           group colors, then cables, spare caps and cases;
                            orders with nothing left to print come first
                            (--json ok)
   granola-orders done <color> [cases|buttons]
@@ -101,6 +101,11 @@ CAPS = {
     "30mm cap (Beacon)":      "30mm button",
     "1u square cap (Beacon)": "menu button",
 }
+
+# Spare cases, sold as one product with a variant per model and the
+# controllers' own Qikify case color field. A spare case is the same part as
+# that model's controller case, and is tallied with them.
+CASES_TITLE = "Granola Controller Cases"
 
 # Products we ship but do not print, like a cable bought alongside a
 # controller: listed with their order, never flagged as unknown.
@@ -255,6 +260,15 @@ def parts_for(title, variant, attrs):
                      for k, v in attrs.items()
                      if not k.startswith("_") and k != CAPS_FIELD]
         return ([("button", CAPS[variant], c, 1, variant)] if c else []), problems
+    if title == CASES_TITLE:
+        if variant not in MODELS:
+            return [], [f"unknown case '{variant}' -- not counted"]
+        c = attrs.get(CASE_FIELD, "").strip()
+        problems = [] if c else [f"missing '{CASE_FIELD}'"]
+        problems += [f"unrecognised option '{k}: {v}'"
+                     for k, v in attrs.items()
+                     if not k.startswith("_") and k != CASE_FIELD]
+        return ([("case", f"{variant} case", c, 1, variant)] if c else []), problems
     model = MODELS.get(title)
     if model is None:
         return [], [f"unknown product '{title}' -- not counted"]
@@ -434,7 +448,8 @@ def assembly(orders, todo):
     first: [{"order", "ready", "items": [{"count", "item", "color",
     "layout"}]}]. An item is a line item left to ship: a controller with
     its layout [(label, color, count)], or anything else that goes in the
-    box -- a cable, spare caps with their color -- controllers first.
+    box -- a cable, spare caps or a case with their color -- controllers
+    first.
     An order is ready when none of its parts are left to print; ready
     orders come first."""
     waiting = {r[0] for r in todo}
@@ -454,8 +469,9 @@ def assembly(orders, todo):
                 "count": qty,
                 "item": " - ".join(filter(None, (li["title"],
                                                  li["variantTitle"]))),
-                "color": (attrs.get(CAPS_FIELD) or None
-                          if li["title"] == CAPS_TITLE else None),
+                "color": attrs.get({CAPS_TITLE: CAPS_FIELD,
+                                    CASES_TITLE: CASE_FIELD}.get(
+                                        li["title"], "")) or None,
                 "layout": layout})
         if items:
             items.sort(key=lambda i: i["layout"] is None)
@@ -468,8 +484,8 @@ def assembly(orders, todo):
 def show_assemble(orders):
     """One order to a block: its number, then each thing in it -- a
     controller followed by a line per part, where it goes and its color;
-    a cable or caps on one line. Orders that still have something to
-    print are listed after, so the ready ones come first."""
+    a cable, caps or a spare case on one line. Orders that still have
+    something to print are listed after, so the ready ones come first."""
     print("To assemble")
     if not orders:
         print("  nothing -- no open order")
