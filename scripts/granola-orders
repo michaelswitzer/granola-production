@@ -92,7 +92,8 @@ MODELS = {
 
 # Spare button caps, sold as one product with a variant per type and one
 # Qikify color per line item. Each type is the same part as a controller's
-# buttons, and is tallied with them.
+# buttons, and is tallied with them. Summit caps are their own two designs,
+# sold only as caps, so they get parts of their own.
 CAPS_TITLE = "Button Caps"
 CAPS_FIELD = "Gameplay button color"
 CAPS = {
@@ -100,6 +101,8 @@ CAPS = {
     "24mm cap (Beacon)":      "24mm button",
     "30mm cap (Beacon)":      "30mm button",
     "1u square cap (Beacon)": "menu button",
+    "24mm cap (Summit)":      "Summit 24mm button",
+    "30mm cap (Summit)":      "Summit 30mm button",
 }
 
 # Spare cases, sold as one product with a variant per model and the
